@@ -81,7 +81,6 @@ class _FoldingCardState extends State<FoldingCard>
   late TweenSequence<Offset> _coverTranslateTween;
   late int _foldingCount;
   late TweenSequence<double> _shadowOpacityTween;
-  late TweenSequence<double> _foldingOutBottomMarginTween;
   late TweenSequence<double> _foldingInTopMarginTween;
 
   @override
@@ -138,20 +137,6 @@ class _FoldingCardState extends State<FoldingCard>
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.0), weight: 0.8),
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 0.1),
     ]);
-    _foldingOutBottomMarginTween = TweenSequence([
-      TweenSequenceItem(
-        tween: Tween(begin: 0.0, end: widget.foldingHeight),
-        weight: 0.2,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: widget.foldingHeight, end: widget.foldingHeight),
-        weight: 0.7,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: widget.foldingHeight, end: 0.0),
-        weight: 0.1,
-      ),
-    ]);
     _foldingInTopMarginTween = TweenSequence([
       TweenSequenceItem(
         tween: Tween(begin: widget.foldingHeight, end: 0.0),
@@ -169,6 +154,51 @@ class _FoldingCardState extends State<FoldingCard>
   }
 
   double get _weightPerPage => 1.0 / _foldingCount;
+
+  /// Same as a [Transform] with an [alignment] applied to a child of [size].
+  Matrix4 _aligned(Alignment alignment, Matrix4 matrix, Size size) {
+    final dx = size.width / 2 * (1 + alignment.x);
+    final dy = size.height / 2 * (1 + alignment.y);
+    return Matrix4.identity()
+      ..translateByDouble(dx, dy, 0.0, 1.0)
+      ..multiply(matrix)
+      ..translateByDouble(-dx, -dy, 0.0, 1.0);
+  }
+
+  /// The lowest edge of the (3D transformed) [FoldingCard.cover], used to size the card
+  /// so that nothing is drawn outside of it, which avoids gaps and overlaps with siblings.
+  double _coverBottom({
+    required Alignment alignment,
+    required double translateY,
+    required double innerTranslateY,
+    required double foldingRotateRad,
+  }) {
+    final size = Size(100, widget.foldingHeight);
+    final matrix = Matrix4.identity()
+      ..translateByDouble(0.0, translateY, 0.0, 1.0)
+      ..translateByDouble(0.0, innerTranslateY, 0.0, 1.0)
+      ..multiply(
+        _aligned(
+          alignment,
+          Matrix4.identity()
+            ..setEntry(3, 2, 0.001)
+            ..rotateX(foldingRotateRad),
+          size,
+        ),
+      )
+      ..multiply(_aligned(alignment, Matrix4.rotationX(math.pi), size))
+      ..multiply(_aligned(Alignment.center, Matrix4.rotationX(math.pi), size));
+    var bottom = double.negativeInfinity;
+    for (final point in [
+      Offset.zero,
+      Offset(size.width, 0),
+      Offset(0, size.height),
+      Offset(size.width, size.height),
+    ]) {
+      bottom = math.max(bottom, MatrixUtils.transformPoint(matrix, point).dy);
+    }
+    return bottom;
+  }
 
   @override
   void dispose() {
@@ -226,11 +256,27 @@ class _FoldingCardState extends State<FoldingCard>
     var foldingRotateRad = foldingInValue * -math.pi * _foldingCount;
     var coverFoldingRotateRad = _foldingCount % 2 != 0 ? math.pi : 0.0;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: _foldingOutBottomMarginTween.transform(foldingOutValue),
+    final coverAlignment = _coverAlignmentTween.transform(foldingInValue);
+    final innerTranslateY =
+        _coverTranslateTween.transform(foldingInValue).dy -
+        (needBackground ? deltaYWithTrueExpandedHeight : 0);
+    final contentHeight =
+        widget.expandedHeight * expandedHeightFactor +
+        _foldingInTopMarginTween.transform(foldingInValue);
+    final cardHeight = math.max(
+      contentHeight,
+      _coverBottom(
+        alignment: coverAlignment,
+        translateY: coverTranslateY,
+        innerTranslateY: innerTranslateY,
+        foldingRotateRad: foldingRotateRad,
       ),
+    );
+
+    return SizedBox(
+      height: cardHeight,
       child: Stack(
+        clipBehavior: Clip.none,
         fit: StackFit.passthrough,
         children: [
           Column(
@@ -271,54 +317,57 @@ class _FoldingCardState extends State<FoldingCard>
               ),
             ],
           ),
-          Transform(
-            transform: Matrix4.identity()
-              ..translateByDouble(0.0, coverTranslateY, 0.0, 1.0),
+          Align(
+            alignment: Alignment.topLeft,
             child: Transform(
               transform: Matrix4.identity()
-                ..translateByDouble(
-                  0.0,
-                  _coverTranslateTween.transform(foldingInValue).dy -
-                      (needBackground ? deltaYWithTrueExpandedHeight : 0),
-                  0.0,
-                  1.0,
-                ),
+                ..translateByDouble(0.0, coverTranslateY, 0.0, 1.0),
               child: Transform(
-                alignment: _coverAlignmentTween.transform(foldingInValue),
-                transform:
-                    Matrix4.identity() //
-                      ..setEntry(3, 2, 0.001)
-                      ..rotateX(foldingRotateRad),
+                transform: Matrix4.identity()
+                  ..translateByDouble(
+                    0.0,
+                    _coverTranslateTween.transform(foldingInValue).dy -
+                        (needBackground ? deltaYWithTrueExpandedHeight : 0),
+                    0.0,
+                    1.0,
+                  ),
                 child: Transform(
                   alignment: _coverAlignmentTween.transform(foldingInValue),
                   transform:
                       Matrix4.identity() //
-                        ..rotateX(math.pi),
+                        ..setEntry(3, 2, 0.001)
+                        ..rotateX(foldingRotateRad),
                   child: Transform(
-                    alignment: Alignment.center,
+                    alignment: _coverAlignmentTween.transform(foldingInValue),
                     transform:
                         Matrix4.identity() //
                           ..rotateX(math.pi),
-                    child: Stack(
-                      children: [
-                        SizedBox(
-                          child: widget.cover,
-                          width: double.infinity,
-                          height: widget.foldingHeight,
-                        ),
-                        if (needBackground && widget.coverBackground != null)
-                          Transform(
-                            alignment: Alignment.center,
-                            transform:
-                                Matrix4.identity() //
-                                  ..rotateX(coverFoldingRotateRad),
-                            child: SizedBox(
-                              child: widget.coverBackground!,
-                              width: double.infinity,
-                              height: widget.foldingHeight,
-                            ),
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform:
+                          Matrix4.identity() //
+                            ..rotateX(math.pi),
+                      child: Stack(
+                        children: [
+                          SizedBox(
+                            child: widget.cover,
+                            width: double.infinity,
+                            height: widget.foldingHeight,
                           ),
-                      ],
+                          if (needBackground && widget.coverBackground != null)
+                            Transform(
+                              alignment: Alignment.center,
+                              transform:
+                                  Matrix4.identity() //
+                                    ..rotateX(coverFoldingRotateRad),
+                              child: SizedBox(
+                                child: widget.coverBackground!,
+                                width: double.infinity,
+                                height: widget.foldingHeight,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

@@ -76,6 +76,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'keeps the folding parts inside the card bounds while animating',
+    (tester) async {
+      await tester.pumpWidget(_host(foldOut: false));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(_host(foldOut: true));
+
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        final cardBottom = tester.getRect(find.byType(FoldingCard)).bottom;
+        for (final label in ['cover', 'background']) {
+          final finder = find.text(label);
+          if (finder.evaluate().isEmpty) continue;
+          expect(
+            tester.getRect(finder).bottom,
+            lessThanOrEqualTo(cardBottom + 1),
+            reason: '$label overflows the card at step $i',
+          );
+        }
+      }
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('listener reports values from 0 to 1', (tester) async {
     final events = <(double, AnimationStatus)>[];
     await tester.pumpWidget(_host(foldOut: true, events: events));
