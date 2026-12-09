@@ -7,9 +7,10 @@
   * Verified the folding animation with Flutter 3.50.1 (Dart 3.14.0).
   * Replaced removed `:` default values with `=`, `super.key`, and the deprecated `Matrix4.translate` with `translateByDouble`.
   * Added documentation comments for all public members.
+  * Fixed the gap between a card and the next list item while folding, and the folding parts being drawn over the next item: the card now sizes itself to the folding cover instead of adding a temporary bottom padding.
   * `flutter analyze` reports no issues.
 * **Tests**:
-  * Added widget tests for `FoldingCard`.
+  * Added widget tests for `FoldingCard`, including one that keeps the folding parts inside the card bounds.
 * **Example**:
   * Migrated to `material_ui` and simplified the example app.
   * Aligned the bundle id to `com.romanticdeveloper.example` on Android and iOS.
