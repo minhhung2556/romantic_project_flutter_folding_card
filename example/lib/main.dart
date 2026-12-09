@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());
 
-const _kImageAssets = [
-  'assets/sample_1.jpg',
-  'assets/sample_2.jpg',
-  'assets/sample_3.jpg',
+const _kImageUrls = [
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=70',
+  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600&q=70',
+  'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=70',
 ];
 
 class MyApp extends StatefulWidget {
@@ -63,8 +63,8 @@ class _MyAppState extends State<MyApp> {
                 expandedCard: index == 1
                     ? Stack(
                         children: [
-                          Image.asset(
-                            _kImageAssets[0],
+                          Image.network(
+                            _kImageUrls[0],
                             fit: BoxFit.fitWidth,
                             width: width,
                             alignment: Alignment.topCenter,
@@ -79,8 +79,8 @@ class _MyAppState extends State<MyApp> {
                           ),
                         ],
                       )
-                    : Image.asset(
-                        _kImageAssets[1],
+                    : Image.network(
+                        _kImageUrls[1],
                         fit: BoxFit.cover,
                         width: width,
                         alignment: Alignment.topCenter,
@@ -90,8 +90,8 @@ class _MyAppState extends State<MyApp> {
                     padding: WidgetStateProperty.all(EdgeInsets.zero),
                   ),
                   onPressed: () => setState(() => _foldOutList[index] = false),
-                  child: Image.asset(
-                    _kImageAssets[2],
+                  child: Image.network(
+                    _kImageUrls[2],
                     fit: BoxFit.fitWidth,
                     width: width,
                     alignment: Alignment.topCenter,
