@@ -15,6 +15,7 @@
   * Aligned the bundle id to `com.romanticdeveloper.example` on Android and iOS.
   * Upgraded the Android project (Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20) to build with Flutter 3.50.1.
   * Stopped tracking `pubspec.lock` files.
+  * Uses public Unsplash images instead of bundled photos, and refreshed `demo.gif`.
 
 ## [1.1.0] - 25/05/2022
 
