@@ -3,6 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());
 
+/// Square corners so the buttons fully cover the card content while folding.
+final _kRectangleButtonStyle = ElevatedButton.styleFrom(
+  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+);
+
 const _kImageUrls = [
   'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=70',
   'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600&q=70',
@@ -54,6 +59,7 @@ class _MyAppState extends State<MyApp> {
                     : Curves.easeOutCubic,
                 duration: const Duration(milliseconds: 1400),
                 coverBackground: ElevatedButton(
+                  style: _kRectangleButtonStyle,
                   onPressed: () => setState(() => _foldOutList[index] = true),
                   child: const Text(
                     'This is a sample coverBackground, click on it to fold in.',
@@ -86,7 +92,7 @@ class _MyAppState extends State<MyApp> {
                         alignment: Alignment.topCenter,
                       ),
                 cover: ElevatedButton(
-                  style: ButtonStyle(
+                  style: _kRectangleButtonStyle.copyWith(
                     padding: WidgetStateProperty.all(EdgeInsets.zero),
                   ),
                   onPressed: () => setState(() => _foldOutList[index] = false),
