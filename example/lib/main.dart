@@ -9,9 +9,9 @@ final _kRectangleButtonStyle = ElevatedButton.styleFrom(
 );
 
 const _kImageUrls = [
-  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=70',
-  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600&q=70',
-  'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=70',
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&h=750&fit=crop&q=70',
+  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600&h=742&fit=crop&q=70',
+  'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&h=706&fit=crop&q=70',
 ];
 
 class MyApp extends StatefulWidget {
