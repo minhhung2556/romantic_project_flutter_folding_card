@@ -1,64 +1,61 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_folding_card/flutter_folding_card.dart';
+import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(MyApp());
+void main() => runApp(const MyApp());
 
-const _kImageUrls = [
-  "assets/sample_1.jpg",
-  "assets/sample_2.jpg",
-  "assets/sample_3.jpg",
+const _kImageAssets = [
+  'assets/sample_1.jpg',
+  'assets/sample_2.jpg',
+  'assets/sample_3.jpg',
 ];
 
 class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
   @override
-  _MyAppState createState() => _MyAppState();
+  State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
-  final itemCount = 3;
-  final foldOutList = <bool>[false, false, false];
+  static const _itemCount = 3;
+  final _foldOutList = List<bool>.filled(_itemCount, false);
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Example',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
       home: Scaffold(
         appBar: AppBar(
-          title: Text('Example'),
+          title: const Text('Example'),
           actions: [
             IconButton(
               onPressed: () {
                 setState(() {
-                  for (var i = 0; i < foldOutList.length; ++i) {
-                    foldOutList[i] = false;
+                  for (var i = 0; i < _foldOutList.length; ++i) {
+                    _foldOutList[i] = false;
                   }
                 });
               },
-              icon: Icon(Icons.cleaning_services_sharp),
+              icon: const Icon(Icons.cleaning_services_sharp),
             ),
           ],
         ),
         backgroundColor: Colors.white,
         body: ListView.builder(
+          itemCount: _itemCount,
           itemBuilder: (context, index) {
+            final width = MediaQuery.of(context).size.width;
             return Padding(
-              padding: const EdgeInsets.only(left: 22.0, right: 22),
+              padding: const EdgeInsets.symmetric(horizontal: 22),
               child: FoldingCard(
-                foldOut: foldOutList[index],
-                curve: foldOutList[index] == true
+                foldOut: _foldOutList[index],
+                curve: _foldOutList[index]
                     ? Curves.easeInCubic
                     : Curves.easeOutCubic,
-                duration: Duration(milliseconds: 1400),
+                duration: const Duration(milliseconds: 1400),
                 coverBackground: ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                      foldOutList[index] = true;
-                    });
-                  },
-                  child: Text(
+                  onPressed: () => setState(() => _foldOutList[index] = true),
+                  child: const Text(
                     'This is a sample coverBackground, click on it to fold in.',
                     textAlign: TextAlign.center,
                   ),
@@ -67,40 +64,36 @@ class _MyAppState extends State<MyApp> {
                     ? Stack(
                         children: [
                           Image.asset(
-                            _kImageUrls[0],
+                            _kImageAssets[0],
                             fit: BoxFit.fitWidth,
-                            width: MediaQuery.of(context).size.width,
+                            width: width,
                             alignment: Alignment.topCenter,
                           ),
                           Center(
                             child: ElevatedButton(
                               onPressed: () {},
-                              child: Text(
+                              child: const Text(
                                 'This is a other sample for expandedCard.',
                               ),
                             ),
-                          )
+                          ),
                         ],
                       )
                     : Image.asset(
-                        _kImageUrls[1],
+                        _kImageAssets[1],
                         fit: BoxFit.cover,
-                        width: MediaQuery.of(context).size.width,
+                        width: width,
                         alignment: Alignment.topCenter,
                       ),
                 cover: ElevatedButton(
                   style: ButtonStyle(
-                    padding: MaterialStateProperty.all(EdgeInsets.zero),
+                    padding: WidgetStateProperty.all(EdgeInsets.zero),
                   ),
-                  onPressed: () {
-                    setState(() {
-                      foldOutList[index] = false;
-                    });
-                  },
+                  onPressed: () => setState(() => _foldOutList[index] = false),
                   child: Image.asset(
-                    _kImageUrls[2],
+                    _kImageAssets[2],
                     fit: BoxFit.fitWidth,
-                    width: MediaQuery.of(context).size.width,
+                    width: width,
                     alignment: Alignment.topCenter,
                   ),
                 ),
@@ -109,7 +102,6 @@ class _MyAppState extends State<MyApp> {
               ),
             );
           },
-          itemCount: itemCount,
         ),
       ),
     );
