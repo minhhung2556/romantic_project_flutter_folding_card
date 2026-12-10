@@ -1,20 +1,41 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// It helps you in creating a Romantic Folding Card.
 /// This widget is created to be able to standalone with any views, helps you able to add it into any complex design.
 class FoldingCard extends StatefulWidget {
+  /// The widget revealed when the card is folded out. Its height is fixed by [expandedHeight].
   final Widget expandedCard;
+
+  /// Height of the [expandedCard] and of the whole card when folded out.
   final double expandedHeight;
+
+  /// Height of each folding part, of the [cover] and of the [coverBackground].
   final double foldingHeight;
+
+  /// The widget shown on the folding part, on the front side.
   final Widget cover;
+
+  /// The widget shown on the back side of the [cover] while it is folding. Optional.
   final Widget? coverBackground;
+
+  /// Whether the card is folded out. Changing it runs the animation.
   final bool foldOut;
+
+  /// Called on every animation tick with the controller value and status.
   final Function(double value, AnimationStatus status)? listener;
+
+  /// The curve of the overall animation.
   final Curve curve;
+
+  /// The duration of the overall animation.
   final Duration duration;
+
+  /// A custom shadow placed behind the folding parts. `null` uses the default shadow.
   final BoxDecoration? foldingShadow;
+
+  /// Whether the folding shadow is shown.
   final bool foldingShadowVisible;
 
   /// Create a Romantic Folding Card.
@@ -33,23 +54,22 @@ class FoldingCard extends StatefulWidget {
   ///
   /// You can also custom the overall animation by using [curve] & [duration].
   const FoldingCard({
-    Key? key,
-    this.foldOut: false,
+    super.key,
+    this.foldOut = false,
     this.listener,
-    this.curve: Curves.linear,
-    this.duration: const Duration(milliseconds: 1200),
+    this.curve = Curves.linear,
+    this.duration = const Duration(milliseconds: 1200),
     required this.cover,
     this.coverBackground,
     required this.expandedCard,
     required this.expandedHeight,
     required this.foldingHeight,
     this.foldingShadow,
-    this.foldingShadowVisible: true,
-  })  : assert(expandedHeight ~/ foldingHeight >= 1),
-        super(key: key);
+    this.foldingShadowVisible = true,
+  }) : assert(expandedHeight ~/ foldingHeight >= 1);
 
   @override
-  _FoldingCardState createState() => _FoldingCardState();
+  State<FoldingCard> createState() => _FoldingCardState();
 }
 
 class _FoldingCardState extends State<FoldingCard>
@@ -61,21 +81,25 @@ class _FoldingCardState extends State<FoldingCard>
   late TweenSequence<Offset> _coverTranslateTween;
   late int _foldingCount;
   late TweenSequence<double> _shadowOpacityTween;
-  late TweenSequence<double> _foldingOutBottomMarginTween;
   late TweenSequence<double> _foldingInTopMarginTween;
 
   @override
   void initState() {
-    _controller =
-        AnimationController(vsync: this, duration: widget.duration, value: 1.0);
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+      value: 1.0,
+    );
     _controller.addListener(() {
       if (widget.listener != null) {
         widget.listener!(_controller.value, _controller.status);
       }
       setState(() {});
     });
-    _controllerShadow =
-        AnimationController(vsync: this, duration: widget.duration);
+    _controllerShadow = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+    );
     _controllerShadow.addListener(() {
       setState(() {});
     });
@@ -90,50 +114,28 @@ class _FoldingCardState extends State<FoldingCard>
     } else if (_foldingCount * widget.foldingHeight < widget.expandedHeight) {
       _foldingCount++;
     }
-    _coverAlignmentTween = TweenSequence(List.generate(_foldingCount, (index) {
-      var a = index % 2 == 0 ? Alignment.bottomCenter : Alignment.topCenter;
-      return TweenSequenceItem(
-        tween: Tween(begin: a, end: a),
-        weight: _weightPerPage,
-      );
-    }));
-    _coverTranslateTween = TweenSequence(List.generate(
-      _foldingCount,
-      (index) {
+    _coverAlignmentTween = TweenSequence(
+      List.generate(_foldingCount, (index) {
+        var a = index % 2 == 0 ? Alignment.bottomCenter : Alignment.topCenter;
+        return TweenSequenceItem(
+          tween: Tween(begin: a, end: a),
+          weight: _weightPerPage,
+        );
+      }),
+    );
+    _coverTranslateTween = TweenSequence(
+      List.generate(_foldingCount, (index) {
         var y = index ~/ 2 * (-widget.foldingHeight * 2);
         return TweenSequenceItem(
           tween: Tween(begin: Offset(0, y), end: Offset(0, y)),
           weight: _weightPerPage,
         );
-      },
-    ));
+      }),
+    );
     _shadowOpacityTween = TweenSequence([
-      TweenSequenceItem(
-        tween: Tween(begin: 0.0, end: 1.0),
-        weight: 0.1,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: 1.0, end: 1.0),
-        weight: 0.8,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: 1.0, end: 0.0),
-        weight: 0.1,
-      ),
-    ]);
-    _foldingOutBottomMarginTween = TweenSequence([
-      TweenSequenceItem(
-        tween: Tween(begin: 0.0, end: widget.foldingHeight),
-        weight: 0.2,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: widget.foldingHeight, end: widget.foldingHeight),
-        weight: 0.7,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: widget.foldingHeight, end: 0.0),
-        weight: 0.1,
-      ),
+      TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 0.1),
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.0), weight: 0.8),
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 0.1),
     ]);
     _foldingInTopMarginTween = TweenSequence([
       TweenSequenceItem(
@@ -152,6 +154,51 @@ class _FoldingCardState extends State<FoldingCard>
   }
 
   double get _weightPerPage => 1.0 / _foldingCount;
+
+  /// Same as a [Transform] with an [alignment] applied to a child of [size].
+  Matrix4 _aligned(Alignment alignment, Matrix4 matrix, Size size) {
+    final dx = size.width / 2 * (1 + alignment.x);
+    final dy = size.height / 2 * (1 + alignment.y);
+    return Matrix4.identity()
+      ..translateByDouble(dx, dy, 0.0, 1.0)
+      ..multiply(matrix)
+      ..translateByDouble(-dx, -dy, 0.0, 1.0);
+  }
+
+  /// The lowest edge of the (3D transformed) [FoldingCard.cover], used to size the card
+  /// so that nothing is drawn outside of it, which avoids gaps and overlaps with siblings.
+  double _coverBottom({
+    required Alignment alignment,
+    required double translateY,
+    required double innerTranslateY,
+    required double foldingRotateRad,
+  }) {
+    final size = Size(100, widget.foldingHeight);
+    final matrix = Matrix4.identity()
+      ..translateByDouble(0.0, translateY, 0.0, 1.0)
+      ..translateByDouble(0.0, innerTranslateY, 0.0, 1.0)
+      ..multiply(
+        _aligned(
+          alignment,
+          Matrix4.identity()
+            ..setEntry(3, 2, 0.001)
+            ..rotateX(foldingRotateRad),
+          size,
+        ),
+      )
+      ..multiply(_aligned(alignment, Matrix4.rotationX(math.pi), size))
+      ..multiply(_aligned(Alignment.center, Matrix4.rotationX(math.pi), size));
+    var bottom = double.negativeInfinity;
+    for (final point in [
+      Offset.zero,
+      Offset(size.width, 0),
+      Offset(0, size.height),
+      Offset(size.width, size.height),
+    ]) {
+      bottom = math.max(bottom, MatrixUtils.transformPoint(matrix, point).dy);
+    }
+    return bottom;
+  }
 
   @override
   void dispose() {
@@ -190,26 +237,46 @@ class _FoldingCardState extends State<FoldingCard>
 
   @override
   Widget build(BuildContext context) {
-    var foldingInValue =
-        widget.curve.transform(_controller.value).clamp(0.0, 1.0);
+    var foldingInValue = widget.curve
+        .transform(_controller.value)
+        .clamp(0.0, 1.0);
     var needBackground = foldingInValue >= _weightPerPage / 2;
-    var deltaYWithTrueExpandedHeight = widget.expandedHeight +
+    var deltaYWithTrueExpandedHeight =
+        widget.expandedHeight +
         widget.foldingHeight -
         (_foldingCount + 1) * widget.foldingHeight;
     var expandedHeightFactor = math.max(
-        widget.foldingHeight / widget.expandedHeight,
-        ((1.0 - foldingInValue) * 1.22).clamp(0.0, 1.0));
+      widget.foldingHeight / widget.expandedHeight,
+      ((1.0 - foldingInValue) * 1.22).clamp(0.0, 1.0),
+    );
     var foldingOutValue = 1 - foldingInValue;
-    var coverTranslateY = widget.foldingHeight * (_foldingCount - 1) +
+    var coverTranslateY =
+        widget.foldingHeight * (_foldingCount - 1) +
         deltaYWithTrueExpandedHeight;
     var foldingRotateRad = foldingInValue * -math.pi * _foldingCount;
     var coverFoldingRotateRad = _foldingCount % 2 != 0 ? math.pi : 0.0;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: _foldingOutBottomMarginTween.transform(foldingOutValue),
+    final coverAlignment = _coverAlignmentTween.transform(foldingInValue);
+    final innerTranslateY =
+        _coverTranslateTween.transform(foldingInValue).dy -
+        (needBackground ? deltaYWithTrueExpandedHeight : 0);
+    final contentHeight =
+        widget.expandedHeight * expandedHeightFactor +
+        _foldingInTopMarginTween.transform(foldingInValue);
+    final cardHeight = math.max(
+      contentHeight,
+      _coverBottom(
+        alignment: coverAlignment,
+        translateY: coverTranslateY,
+        innerTranslateY: innerTranslateY,
+        foldingRotateRad: foldingRotateRad,
       ),
+    );
+
+    return SizedBox(
+      height: cardHeight,
       child: Stack(
+        clipBehavior: Clip.none,
         fit: StackFit.passthrough,
         children: [
           Column(
@@ -233,7 +300,8 @@ class _FoldingCardState extends State<FoldingCard>
                     Opacity(
                       opacity: _shadowOpacityTween.transform((foldingOutValue)),
                       child: Container(
-                        foregroundDecoration: widget.foldingShadow ??
+                        foregroundDecoration:
+                            widget.foldingShadow ??
                             BoxDecoration(
                               boxShadow: [
                                 BoxShadow(
@@ -249,46 +317,57 @@ class _FoldingCardState extends State<FoldingCard>
               ),
             ],
           ),
-          Transform(
-            transform: Matrix4.identity()..translate(0.0, coverTranslateY),
+          Align(
+            alignment: Alignment.topLeft,
             child: Transform(
               transform: Matrix4.identity()
-                ..translate(
+                ..translateByDouble(0.0, coverTranslateY, 0.0, 1.0),
+              child: Transform(
+                transform: Matrix4.identity()
+                  ..translateByDouble(
                     0.0,
                     _coverTranslateTween.transform(foldingInValue).dy -
-                        (needBackground ? deltaYWithTrueExpandedHeight : 0)),
-              child: Transform(
-                alignment: _coverAlignmentTween.transform(foldingInValue),
-                transform: Matrix4.identity() //
-                  ..setEntry(3, 2, 0.001)
-                  ..rotateX(foldingRotateRad),
+                        (needBackground ? deltaYWithTrueExpandedHeight : 0),
+                    0.0,
+                    1.0,
+                  ),
                 child: Transform(
                   alignment: _coverAlignmentTween.transform(foldingInValue),
-                  transform: Matrix4.identity() //
-                    ..rotateX(math.pi),
+                  transform:
+                      Matrix4.identity() //
+                        ..setEntry(3, 2, 0.001)
+                        ..rotateX(foldingRotateRad),
                   child: Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity() //
-                      ..rotateX(math.pi),
-                    child: Stack(
-                      children: [
-                        SizedBox(
-                          child: widget.cover,
-                          width: double.infinity,
-                          height: widget.foldingHeight,
-                        ),
-                        if (needBackground && widget.coverBackground != null)
-                          Transform(
-                            alignment: Alignment.center,
-                            transform: Matrix4.identity() //
-                              ..rotateX(coverFoldingRotateRad),
-                            child: SizedBox(
-                              child: widget.coverBackground!,
-                              width: double.infinity,
-                              height: widget.foldingHeight,
-                            ),
+                    alignment: _coverAlignmentTween.transform(foldingInValue),
+                    transform:
+                        Matrix4.identity() //
+                          ..rotateX(math.pi),
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform:
+                          Matrix4.identity() //
+                            ..rotateX(math.pi),
+                      child: Stack(
+                        children: [
+                          SizedBox(
+                            child: widget.cover,
+                            width: double.infinity,
+                            height: widget.foldingHeight,
                           ),
-                      ],
+                          if (needBackground && widget.coverBackground != null)
+                            Transform(
+                              alignment: Alignment.center,
+                              transform:
+                                  Matrix4.identity() //
+                                    ..rotateX(coverFoldingRotateRad),
+                              child: SizedBox(
+                                child: widget.coverBackground!,
+                                width: double.infinity,
+                                height: widget.foldingHeight,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
